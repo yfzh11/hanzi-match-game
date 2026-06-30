@@ -32,6 +32,8 @@ python3 -m http.server 8766
 4. Branch 选 `main`，文件夹选 `/`（若整个仓库只有这个游戏）或把 `index.html` 放在 `docs/` 下选 `/docs`
 5. 保存后等几分钟，访问 `https://<你的用户名>.github.io/<仓库名>/`
 
+**本游戏已上线：** https://yfzh11.github.io/hanzi-match-game/
+
 纯静态 HTML，无需构建步骤，GitHub Pages 可直接托管。
 
 ## 与夏令营的关系
