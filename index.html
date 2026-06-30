@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>汉字组词消消乐</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@400;500;700&family=ZCOOL+KuaiLe&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f7f3eb;
+      --paper: #fffdf8;
+      --ink: #2c2416;
+      --muted: #6b5f4e;
+      --accent: #e85d4c;
+      --accent-soft: #fde8e5;
+      --shadow: 0 2px 12px rgba(44, 36, 22, 0.08);
+      --radius: 14px;
+      --font: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --display: "ZCOOL KuaiLe", "Ma Shan Zheng", cursive;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--paper);
+      border-bottom: 2px solid #e8e0d4;
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .topbar h1 {
+      font-family: var(--display);
+      font-size: 1.35rem;
+      font-weight: 400;
+    }
+    .topbar-actions {
+      margin-left: auto;
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .btn {
+      font-family: var(--font);
+      font-size: 0.85rem;
+      padding: 0.45rem 0.9rem;
+      border-radius: 999px;
+      border: 1.5px solid #d4cbb8;
+      background: var(--paper);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn:hover { background: #f0ebe0; }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .btn-primary:hover { background: #d14e3e; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .coin-badge {
+      font-size: 0.95rem;
+      font-weight: 600;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      background: #fff8e6;
+      border: 1.5px solid #e8c86a;
+      color: #9a7200;
+    }
+
+    .main {
+      padding: 1.5rem 2rem 3rem;
+      max-width: 920px;
+      margin: 0 auto;
+    }
+    @media (max-width: 768px) { .main { padding: 1rem; } }
+
+    .page-header { margin-bottom: 1.25rem; }
+    .page-header h2 {
+      font-family: var(--display);
+      font-size: 1.8rem;
+      font-weight: 400;
+      line-height: 1.3;
+    }
+    .page-header .subtitle {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-top: 0.25rem;
+    }
+
+    .card {
+      background: var(--paper);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+      border: 1px solid #ebe4d6;
+    }
+    .card h3 {
+      font-size: 1rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+      margin-bottom: 0.75rem;
+    }
+    .filter-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      min-width: 3rem;
+    }
+    .filter-chip {
+      font-family: var(--font);
+      font-size: 0.85rem;
+      padding: 0.4rem 0.85rem;
+      border-radius: 999px;
+      border: 1.5px solid #d4cbb8;
+      background: var(--paper);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .filter-chip:hover { border-color: var(--accent); }
+    .filter-chip.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .filter-chip .age {
+      font-size: 0.72rem;
+      opacity: 0.85;
+      margin-left: 0.15rem;
+    }
+
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+    .theme-card {
+      text-align: left;
+      padding: 1rem;
+      border-radius: var(--radius);
+      border: 2px solid #e8e0d4;
+      background: linear-gradient(160deg, #fffdf8 0%, #faf7f0 100%);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .theme-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow);
+    }
+    .theme-card.selected {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+    .theme-card.disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+    .theme-icon { font-size: 1.75rem; }
+    .theme-title {
+      font-family: var(--display);
+      font-size: 1.15rem;
+      margin: 0.35rem 0 0.15rem;
+    }
+    .theme-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+  .theme-count {
+      font-size: 0.82rem;
+      color: #2b8a3e;
+      font-weight: 600;
+      margin-top: 0.35rem;
+    }
+
+    .start-bar {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 1.25rem;
+      padding-top: 1rem;
+      border-top: 2px solid #e8e0d4;
+    }
+    .start-summary {
+      flex: 1;
+      font-size: 0.9rem;
+      color: var(--muted);
+      min-width: 200px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      color: #fff;
+      margin-bottom: 0.5rem;
+    }
+
+    .game-hint {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 0.65rem;
+    }
+
+    .coin-tip-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin: 0.75rem 0;
+      align-items: center;
+    }
+    .btn-coin-tip {
+      font-family: var(--font);
+      font-size: 0.82rem;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      border: 1.5px dashed #e8c86a;
+      background: #fffdf5;
+      cursor: pointer;
+    }
+    .btn-coin-tip:hover:not(:disabled) { background: #fff8e6; }
+    .btn-coin-tip:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .match-game-layout {
+      display: grid;
+      grid-template-columns: 1fr minmax(180px, 240px);
+      gap: 1rem;
+      align-items: start;
+    }
+    @media (max-width: 720px) {
+      .match-game-layout { grid-template-columns: 1fr; }
+    }
+    .match-selected-bar {
+      min-height: 2.5rem;
+      padding: 0.5rem 0.75rem;
+      background: #fff8e8;
+      border: 2px dashed #f59f00;
+      border-radius: 10px;
+      margin-bottom: 0.75rem;
+      font-family: var(--display);
+      font-size: 1.35rem;
+      letter-spacing: 0.35rem;
+      color: #d9480f;
+    }
+    .match-selected-bar.empty {
+      font-family: var(--font);
+      font-size: 0.85rem;
+      letter-spacing: 0;
+      color: var(--muted);
+    }
+    .match-tiles-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+    .match-tile {
+      width: 3.1rem;
+      height: 3.1rem;
+      font-family: var(--display);
+      font-size: 1.75rem;
+      border: 2px solid #e8e0d4;
+      border-radius: 12px;
+      background: linear-gradient(145deg, #fff 0%, #faf7f0 100%);
+      cursor: pointer;
+      transition: all 0.15s;
+      box-shadow: 0 2px 6px rgba(44,36,22,0.06);
+    }
+    .match-tile:hover:not(:disabled) {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+    }
+    .match-tile.selected {
+      border-color: #f59f00;
+      background: #fff3bf;
+      box-shadow: 0 0 0 3px #ffc078;
+    }
+    .match-tile.used {
+      opacity: 0.22;
+      transform: scale(0.92);
+      cursor: default;
+      box-shadow: none;
+    }
+    .match-tile.tip-highlight {
+      box-shadow: 0 0 0 3px #e8c86a;
+      animation: tip-pulse 1.2s ease-in-out infinite;
+    }
+    @keyframes tip-pulse {
+      0%, 100% { box-shadow: 0 0 0 3px #e8c86a; }
+      50% { box-shadow: 0 0 0 5px #f5d76e; }
+    }
+    .match-collected {
+      background: linear-gradient(160deg, #f0fdf4 0%, #fffdf8 100%);
+      border: 2px solid #b2f2bb;
+      border-radius: var(--radius);
+      padding: 1rem;
+      position: sticky;
+      top: 5rem;
+    }
+    .match-collected h4 {
+      font-size: 0.95rem;
+      margin-bottom: 0.5rem;
+      color: #2b8a3e;
+    }
+    .match-collected ul {
+      list-style: none;
+      max-height: 320px;
+      overflow-y: auto;
+    }
+    .match-collected li {
+      padding: 0.45rem 0;
+      border-bottom: 1px solid #d3f9d8;
+      font-family: var(--display);
+      font-size: 1.2rem;
+    }
+    .match-collected li:last-child { border-bottom: none; }
+    .match-tag {
+      display: block;
+      font-family: var(--font);
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 400;
+    }
+    .match-progress {
+      margin-top: 0.65rem;
+      font-size: 0.85rem;
+      color: #2b8a3e;
+      font-weight: 600;
+    }
+    .quiz-feedback {
+      margin-top: 0.65rem;
+      font-size: 0.9rem;
+      color: var(--ink);
+    }
+
+    .review-score-card {
+      text-align: center;
+      padding: 2rem 1rem;
+      background: #faf7f0;
+      border-radius: var(--radius);
+      border: 2px solid #e8e0d4;
+    }
+    .review-score-big {
+      font-family: var(--display);
+      font-size: 2.5rem;
+      color: var(--accent);
+      margin: 0.25rem 0;
+    }
+
+    .footer-note {
+      margin-top: 2rem;
+      font-size: 0.82rem;
+      color: var(--muted);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <h1>🧩 汉字组词消消乐</h1>
+    <div class="topbar-actions">
+      <span class="coin-badge" id="coinBadge">🪙 0</span>
+      <button type="button" class="btn" id="btnHome" style="display:none">← 选关</button>
+    </div>
+  </header>
+  <main class="main" id="app"></main>
+
+  <script>
+    const COIN_STORAGE_KEY = "hanzi-match-coins";
+    const STATS_STORAGE_KEY = "hanzi-match-stats";
+    const COIN_COST_MATCH_WORD = 2;
+    const COIN_COST_MATCH_HIGHLIGHT = 3;
+    const STARTING_COINS = 15;
+    const MATCH_TILE_VERSION = 1;
+
+    const LEVELS = {
+      beginner: { id: "beginner", label: "启蒙", age: "5-7岁", maxWords: 8, maxCharLen: 2, allowRepeatChars: false },
+      basic: { id: "basic", label: "基础", age: "8-10岁", maxWords: 15, maxCharLen: 3, allowRepeatChars: true },
+      advanced: { id: "advanced", label: "进阶", age: "11岁+", maxWords: 99, maxCharLen: 99, allowRepeatChars: true },
+      all: { id: "all", label: "全部", age: "不限", maxWords: 99, maxCharLen: 99, allowRepeatChars: true }
+    };
+
+    const THEMES = {
+      variety: {
+        id: "variety",
+        icon: "🎬",
+        title: "综艺明星",
+        subtitle: "奔跑吧 · 现在就出发",
+        color: "#4a90a4",
+        hint: "按顺序点字牌组名字——同一个名字的字要连在一起点！有的字会出现好几次，各属于不同名字。",
+        words: [
+          { text: "李晨", chars: ["李", "晨"], tag: "奔跑吧兄弟" },
+          { text: "李昀锐", chars: ["李", "昀", "锐"], tag: "奔跑吧 · 奔跑挚友" },
+          { text: "周深", chars: ["周", "深"], tag: "奔跑吧兄弟" },
+          { text: "郑恺", chars: ["郑", "恺"], tag: "奔跑吧兄弟" },
+          { text: "沙溢", chars: ["沙", "溢"], tag: "奔跑吧兄弟" },
+          { text: "金晨", chars: ["金", "晨"], tag: "现在就出发" },
+          { text: "王安宇", chars: ["王", "安", "宇"], tag: "现在就出发" },
+          { text: "张真源", chars: ["张", "真", "源"], tag: "奔跑吧兄弟" },
+          { text: "胡先煦", chars: ["胡", "先", "煦"], tag: "现在就出发" },
+          { text: "贾冰", chars: ["贾", "冰"], tag: "现在就出发" },
+          { text: "沈腾", chars: ["沈", "腾"], tag: "现在就出发" },
+          { text: "白敬亭", chars: ["白", "敬", "亭"], tag: "现在就出发" },
+          { text: "宋亚轩", chars: ["宋", "亚", "轩"], tag: "现在就出发" },
+          { text: "范丞丞", chars: ["范", "丞"], tag: "奔跑吧 · 范丞丞" },
+          { text: "森林", chars: ["森", "林"], tag: "独木不成林" },
+          { text: "邓超", chars: ["邓", "超"], tag: "跑男老队长" },
+          { text: "陈赫", chars: ["陈", "赫"], tag: "奔跑吧" },
+          { text: "鹿晗", chars: ["鹿", "晗"], tag: "奔跑吧" }
+        ]
+      },
+      animals: {
+        id: "animals",
+        icon: "🐾",
+        title: "动物世界",
+        subtitle: "萌宠 · 飞鸟 · 海洋",
+        color: "#6b8e4e",
+        hint: "点字牌组成动物名字——全部消完才算过关！",
+        words: [
+          { text: "老虎", chars: ["老", "虎"], tag: "森林之王" },
+          { text: "老狼", chars: ["老", "狼"], tag: "夜晚嚎叫" },
+          { text: "老鹰", chars: ["老", "鹰"], tag: "天空猎手" },
+          { text: "猫鼬", chars: ["猫", "鼬"], tag: "meerkat" },
+          { text: "熊猫", chars: ["熊", "猫"], tag: "国宝" },
+          { text: "小猫", chars: ["小", "猫"], tag: "萌宠" },
+          { text: "羊驼", chars: ["羊", "驼"], tag: "alpaca" },
+          { text: "猴子", chars: ["猴", "子"], tag: "机灵" },
+          { text: "兔子", chars: ["兔", "子"], tag: "长耳朵" },
+          { text: "狐狸", chars: ["狐", "狸"], tag: "聪明" },
+          { text: "小鸟", chars: ["小", "鸟"], tag: "天空" },
+          { text: "小狗", chars: ["小", "狗"], tag: "可可" },
+          { text: "小鹿", chars: ["小", "鹿"], tag: "梅花鹿" },
+          { text: "小鸡", chars: ["小", "鸡"], tag: "喔喔叫" },
+          { text: "小鸭", chars: ["小", "鸭"], tag: "嘎嘎" },
+          { text: "鲸鱼", chars: ["鲸", "鱼"], tag: "海洋最大" },
+          { text: "长蛇", chars: ["长", "蛇"], tag: "蜕皮" },
+          { text: "白鹅", chars: ["白", "鹅"], tag: "看家" },
+          { text: "信鸽", chars: ["信", "鸽"], tag: "和平" },
+          { text: "海龟", chars: ["海", "龟"], tag: "慢慢爬" },
+          { text: "大象", chars: ["大", "象"], tag: "长鼻子" },
+          { text: "蜜蜂", chars: ["蜜", "蜂"], tag: "嗡嗡" },
+          { text: "龙虾", chars: ["龙", "虾"], tag: "红色" }
+        ]
+      },
+      food: {
+        id: "food",
+        icon: "🍜",
+        title: "美食地图",
+        subtitle: "早餐 · 正餐 · 甜点",
+        color: "#d4843c",
+        hint: "把生字组成美食词语——全部消完！",
+        words: [
+          { text: "包子", chars: ["包", "子"], tag: "早餐" },
+          { text: "面条", chars: ["面", "条"], tag: "中餐" },
+          { text: "汤面", chars: ["汤", "面"], tag: "热乎乎" },
+          { text: "蛋糕", chars: ["蛋", "糕"], tag: "甜点" },
+          { text: "煮饭", chars: ["煮", "饭"], tag: "厨房" },
+          { text: "碗筷", chars: ["碗", "筷"], tag: "吃饭" },
+          { text: "炒菜", chars: ["炒", "菜"], tag: "香" },
+          { text: "切菜", chars: ["切", "菜"], tag: "帮厨" },
+          { text: "甜糕", chars: ["甜", "糕"], tag: "下午茶" },
+          { text: "油肉", chars: ["油", "肉"], tag: "做菜" },
+          { text: "奶茶", chars: ["奶", "茶"], tag: "饮料" },
+          { text: "饼干", chars: ["饼", "干"], tag: "零食" },
+          { text: "水果", chars: ["水", "果"], tag: "健康" },
+          { text: "盐醋", chars: ["盐", "醋"], tag: "调味" },
+          { text: "苦辣", chars: ["苦", "辣"], tag: "五味" },
+          { text: "香糖", chars: ["香", "糖"], tag: "甜蜜" },
+          { text: "牛肉", chars: ["牛", "肉"], tag: "蛋白质" }
+        ]
+      },
+      sports: {
+        id: "sports",
+        icon: "⚽",
+        title: "运动之星",
+        subtitle: "足球 · 游泳 · 田径",
+        color: "#8b5a9b",
+        hint: "组成和运动有关的词——全部消完！",
+        words: [
+          { text: "足球", chars: ["足", "球"], tag: "football" },
+          { text: "球门", chars: ["球", "门"], tag: "射门" },
+          { text: "游泳", chars: ["游", "泳"], tag: "泳池" },
+          { text: "跳远", chars: ["跳", "远"], tag: "田径" },
+          { text: "快慢", chars: ["快", "慢"], tag: "反义词" },
+          { text: "远近", chars: ["远", "近"], tag: "反义词" },
+          { text: "输赢", chars: ["输", "赢"], tag: "比赛" },
+          { text: "金银", chars: ["金", "银"], tag: "奖牌" },
+          { text: "银铜", chars: ["银", "铜"], tag: "奖牌" },
+          { text: "合力", chars: ["合", "力"], tag: "团队合作" },
+          { text: "助手", chars: ["助", "手"], tag: "帮忙" },
+          { text: "冠军", chars: ["冠", "军"], tag: "第一名" },
+          { text: "队赢", chars: ["队", "赢"], tag: "胜利" },
+          { text: "跑踢", chars: ["跑", "踢"], tag: "踢球" },
+          { text: "深浅", chars: ["深", "浅"], tag: "泳池" }
+        ]
+      },
+      music: {
+        id: "music",
+        icon: "🎵",
+        title: "音乐时光",
+        subtitle: "钢琴 · 歌唱 · 节奏",
+        color: "#c45c7a",
+        hint: "组成和音乐有关的词——全部消完！",
+        words: [
+          { text: "钢琴", chars: ["钢", "琴"], tag: "piano" },
+          { text: "竖琴", chars: ["竖", "琴"], tag: "harp" },
+          { text: "歌唱", chars: ["歌", "唱"], tag: "唱起来" },
+          { text: "歌曲", chars: ["歌", "曲"], tag: "旋律" },
+          { text: "声音", chars: ["声", "音"], tag: "耳朵" },
+          { text: "鼓笛", chars: ["鼓", "笛"], tag: "乐器" },
+          { text: "作词", chars: ["作", "词"], tag: "写歌词" },
+          { text: "写诗", chars: ["写", "诗"], tag: "文字" },
+          { text: "读诗", chars: ["读", "诗"], tag: "朗诵" },
+          { text: "节奏", chars: ["节", "拍"], tag: "咚咚" },
+          { text: "响听", chars: ["响", "听"], tag: "仔细听" },
+          { text: "舞台", chars: ["舞", "台"], tag: "演出" },
+          { text: "演出", chars: ["演", "出"], tag: "表演" },
+          { text: "灯彩", chars: ["灯", "彩"], tag: "灯光" },
+          { text: "乐曲", chars: ["乐", "曲"], tag: "music" }
+        ]
+      },
+      travel: {
+        id: "travel",
+        icon: "✈️",
+        title: "环球旅行",
+        subtitle: "伦敦 · 山西 · 地标",
+        color: "#3d7ea6",
+        hint: "组成和旅行、地名有关的词——全部消完！",
+        words: [
+          { text: "家乡", chars: ["家", "乡"], tag: "伦敦" },
+          { text: "英国", chars: ["英", "国"], tag: "UK" },
+          { text: "山西", chars: ["山", "西"], tag: "老家" },
+          { text: "山河", chars: ["山", "河"], tag: "壮丽" },
+          { text: "塔桥", chars: ["塔", "桥"], tag: "伦敦" },
+          { text: "飞机", chars: ["飞", "机"], tag: "airplane" },
+          { text: "旅行", chars: ["旅", "行"], tag: "出发" },
+          { text: "路桥", chars: ["路", "桥"], tag: "路线" },
+          { text: "车站", chars: ["车", "站"], tag: "出发" },
+          { text: "古国", chars: ["古", "国"], tag: "平遥" },
+          { text: "园楼", chars: ["园", "楼"], tag: "海德公园" },
+          { text: "宫桥", chars: ["宫", "桥"], tag: "故宫" },
+          { text: "楼房", chars: ["楼", "房"], tag: "大本钟" },
+          { text: "船机", chars: ["船", "机"], tag: "交通" },
+          { text: "飞站", chars: ["飞", "站"], tag: "机场" },
+          { text: "记图", chars: ["记", "图"], tag: "日记" },
+          { text: "村行", chars: ["村", "行"], tag: "乡村" }
+        ]
+      },
+      singers: {
+        id: "singers",
+        icon: "🎤",
+        title: "华语歌手",
+        subtitle: "Spotify 歌单认字",
+        color: "#9b4d8a",
+        hint: "按顺序点字牌组歌手名字——同一个名字的字要连在一起点！",
+        words: [
+          { text: "孙燕姿", chars: ["孙", "燕", "姿"], tag: "歌手 · Spotify" },
+          { text: "周杰伦", chars: ["周", "杰", "伦"], tag: "歌手 · Spotify" },
+          { text: "邓紫棋", chars: ["邓", "紫", "棋"], tag: "G.E.M." },
+          { text: "王菲", chars: ["王", "菲"], tag: "歌手" },
+          { text: "李荣浩", chars: ["李", "荣", "浩"], tag: "歌手" },
+          { text: "毛不易", chars: ["毛", "不", "易"], tag: "歌手" },
+          { text: "那英", chars: ["那", "英"], tag: "歌手 · 好声音" },
+          { text: "林俊杰", chars: ["林", "俊", "杰"], tag: "歌手" },
+          { text: "五月天", chars: ["五", "月", "天"], tag: "乐队 · Mayday" }
+        ]
+      }
+    };
+
+    let screen = "home";
+    let selectedLevel = "basic";
+    let selectedThemeId = "animals";
+    let gameSession = null;
+
+    function shuffleArray(arr) {
+      return [...arr].sort(() => Math.random() - 0.5);
+    }
+
+    function getCoins() {
+      const raw = localStorage.getItem(COIN_STORAGE_KEY);
+      if (raw === null) {
+        localStorage.setItem(COIN_STORAGE_KEY, String(STARTING_COINS));
+        return STARTING_COINS;
+      }
+      return Math.max(0, parseInt(raw, 10) || 0);
+    }
+
+    function setCoins(n) {
+      localStorage.setItem(COIN_STORAGE_KEY, String(Math.max(0, n)));
+      updateCoinBadge();
+    }
+
+    function spendCoins(n) {
+      if (n <= 0) return true;
+      if (getCoins() < n) return false;
+      setCoins(getCoins() - n);
+      return true;
+    }
+
+    function updateCoinBadge() {
+      const el = document.getElementById("coinBadge");
+      if (el) el.textContent = `🪙 ${getCoins()}`;
+    }
+
+    function getStats() {
+      try {
+        return JSON.parse(localStorage.getItem(STATS_STORAGE_KEY) || "{}");
+      } catch {
+        return {};
+      }
+    }
+
+    function recordWin(themeId, levelId, wordCount) {
+      const stats = getStats();
+      const key = `${themeId}:${levelId}`;
+      if (!stats[key]) stats[key] = { plays: 0, wins: 0 };
+      stats[key].plays += 1;
+      stats[key].wins += 1;
+      stats[key].lastWords = wordCount;
+      stats[key].lastPlayed = new Date().toISOString();
+      localStorage.setItem(STATS_STORAGE_KEY, JSON.stringify(stats));
+    }
+
+    function pickNonOverlapping(words, maxCount) {
+      const shuffled = shuffleArray(words);
+      const usedChars = new Set();
+      const picked = [];
+      for (const w of shuffled) {
+        if (w.chars.some(ch => usedChars.has(ch))) continue;
+        picked.push(w);
+        w.chars.forEach(ch => usedChars.add(ch));
+        if (picked.length >= maxCount) break;
+      }
+      return picked;
+    }
+
+    function filterWordsByLevel(theme, levelId) {
+      const cfg = LEVELS[levelId];
+      let pool = theme.words.filter(w => w.chars.length <= cfg.maxCharLen);
+
+      if (!cfg.allowRepeatChars) {
+        pool = pool.filter(w => w.chars.length === 2);
+        return pickNonOverlapping(pool, cfg.maxWords);
+      }
+
+      if (levelId === "basic") {
+        const twoChar = pool.filter(w => w.chars.length === 2);
+        const threeChar = pool.filter(w => w.chars.length === 3);
+        const picked = [...shuffleArray(twoChar), ...shuffleArray(threeChar)];
+        return picked.slice(0, cfg.maxWords);
+      }
+
+      return pool.slice(0, cfg.maxWords);
+    }
+
+    function previewPack(themeId, levelId) {
+      const theme = THEMES[themeId];
+      if (!theme) return { words: [], tiles: 0 };
+      const words = filterWordsByLevel(theme, levelId);
+      const tiles = words.reduce((s, w) => s + w.chars.length, 0);
+      return { words, tiles };
+    }
+
+    function buildMatchTiles(words) {
+      const tiles = [];
+      let id = 0;
+      words.forEach((w, wordId) => {
+        w.chars.forEach((ch, charIndex) => {
+          tiles.push({ id: id++, char: ch, wordId, charIndex, used: false });
+        });
+      });
+      return shuffleArray(tiles);
+    }
+
+    function initMatchState(theme, words) {
+      const tagged = words.map((w, i) => ({ ...w, id: i }));
+      const totalTiles = tagged.reduce((s, w) => s + w.chars.length, 0);
+      return {
+        title: theme.title + "消消乐",
+        hint: theme.hint,
+        themeId: theme.id,
+        levelId: selectedLevel,
+        words: tagged,
+        tiles: buildMatchTiles(tagged),
+        selectedTileIds: [],
+        matchedWordIds: [],
+        matchedList: [],
+        message: `点字牌开始组词吧！共 ${tagged.length} 个词 · ${totalTiles} 张字牌`,
+        totalTiles,
+        tileVersion: MATCH_TILE_VERSION,
+        hintedWordIds: [],
+        highlightedTileIds: [],
+        finished: false,
+        startedAt: Date.now()
+      };
+    }
+
+    function getSelectedWordFromTiles(m) {
+      if (!m.selectedTileIds.length) return null;
+      const first = m.tiles.find(t => t.id === m.selectedTileIds[0]);
+      return first ? m.words[first.wordId] : null;
+    }
+
+    function isValidTileSelection(m, selectedIds) {
+      if (!selectedIds.length) return true;
+      const first = m.tiles.find(t => t.id === selectedIds[0]);
+      if (!first || first.used) return false;
+      const { wordId } = first;
+      if (m.matchedWordIds.includes(m.words[wordId].id)) return false;
+      for (let i = 0; i < selectedIds.length; i++) {
+        const t = m.tiles.find(x => x.id === selectedIds[i]);
+        if (!t || t.used || t.wordId !== wordId || t.charIndex !== i) return false;
+      }
+      return true;
+    }
+
+    function findWordForCompleteSelection(m, selectedIds) {
+      if (!selectedIds.length || !isValidTileSelection(m, selectedIds)) return null;
+      const first = m.tiles.find(t => t.id === selectedIds[0]);
+      const word = m.words[first.wordId];
+      if (m.matchedWordIds.includes(word.id)) return null;
+      if (selectedIds.length !== word.chars.length) return null;
+      const chars = selectedIds.map(id => m.tiles.find(t => t.id === id).char);
+      return chars.join("") === word.chars.join("") ? word : null;
+    }
+
+    function remainingMatchTiles(m) {
+      return m.tiles.filter(t => !t.used).length;
+    }
+
+    function isMatchGameComplete(m) {
+      if (m.matchedWordIds.length < m.words.length) return false;
+      return m.tiles.every(t => t.used);
+    }
+
+    function getUnmatchedWords(m) {
+      return m.words.filter(w => !m.matchedWordIds.includes(w.id));
+    }
+
+    function buyMatchWordTip(m) {
+      const remaining = getUnmatchedWords(m);
+      if (!remaining.length) return false;
+      const pool = remaining.filter(w => !m.hintedWordIds.includes(w.id));
+      const pickFrom = pool.length ? pool : remaining;
+      if (!spendCoins(COIN_COST_MATCH_WORD)) return false;
+      const word = pickFrom[Math.floor(Math.random() * pickFrom.length)];
+      if (!m.hintedWordIds.includes(word.id)) m.hintedWordIds.push(word.id);
+      m.message = `💡 提示：试试组「${word.text}」${word.tag ? `（${word.tag}）` : ""}`;
+      return true;
+    }
+
+    function buyMatchHighlightTip(m) {
+      const pool = getUnmatchedWords(m);
+      if (!pool.length) return false;
+      if (!spendCoins(COIN_COST_MATCH_HIGHLIGHT)) return false;
+      const word = pool[Math.floor(Math.random() * pool.length)];
+      m.highlightedTileIds = m.tiles
+        .filter(t => !t.used && t.wordId === word.id && t.charIndex === 0)
+        .map(t => t.id);
+      m.message = `✨ 已亮出「${word.text}」的第一个字——找找闪光的字牌！`;
+      return true;
+    }
+
+    function handleMatchTileClick(m, tileId) {
+      const tile = m.tiles.find(t => t.id === tileId);
+      if (!tile || tile.used) return;
+
+      const selIdx = m.selectedTileIds.indexOf(tileId);
+      if (selIdx >= 0) {
+        m.selectedTileIds.splice(selIdx, 1);
+        m.message = m.selectedTileIds.length
+          ? `已选：${m.selectedTileIds.map(id => m.tiles.find(t => t.id === id).char).join(" · ")}`
+          : `点字牌开始组词吧！共 ${m.words.length} 个词 · ${m.totalTiles} 张字牌`;
+        return;
+      }
+
+      if (m.selectedTileIds.length && tile.charIndex === 0) {
+        m.selectedTileIds = [tileId];
+      } else {
+        m.selectedTileIds.push(tileId);
+      }
+
+      if (!isValidTileSelection(m, m.selectedTileIds)) {
+        if (tile.charIndex === 0 && !m.matchedWordIds.includes(m.words[tile.wordId].id)) {
+          m.selectedTileIds = [tileId];
+        } else {
+          m.selectedTileIds = [];
+          m.message = "💡 同一个词的字要连在一起点！从那个词的第一个字开始。";
+          return;
+        }
+      }
+
+      const selectedChars = m.selectedTileIds.map(id => m.tiles.find(t => t.id === id).char);
+      const activeWord = getSelectedWordFromTiles(m);
+      const matchedWord = findWordForCompleteSelection(m, m.selectedTileIds);
+
+      if (matchedWord) {
+        m.selectedTileIds.forEach(id => { m.tiles.find(t => t.id === id).used = true; });
+        m.matchedWordIds.push(matchedWord.id);
+        m.matchedList.unshift(matchedWord);
+        m.selectedTileIds = [];
+        m.highlightedTileIds = [];
+        const left = remainingMatchTiles(m);
+        m.message = left === 0
+          ? `✨ 组成「${matchedWord.text}」！全部字牌消完啦！`
+          : `✨ 组成「${matchedWord.text}」！还剩 ${left} 张字牌`;
+        if (isMatchGameComplete(m)) {
+          m.finished = true;
+          recordWin(m.themeId, m.levelId, m.words.length);
+        }
+        return;
+      }
+
+      if (activeWord) {
+        const left = activeWord.chars.length - m.selectedTileIds.length;
+        m.message = left > 0
+          ? `已选：${selectedChars.join(" · ")} → 继续组「${activeWord.text}」（还差 ${left} 个字）`
+          : `已选：${selectedChars.join(" · ")}`;
+        return;
+      }
+
+      m.message = `已选：${selectedChars.join(" · ")}（继续点下一个字）`;
+    }
+
+    function startGame() {
+      const theme = THEMES[selectedThemeId];
+      const words = filterWordsByLevel(theme, selectedLevel);
+      if (words.length < 4) {
+        alert("这个难度下词太少了，请换一个难度或主题试试！");
+        return;
+      }
+      gameSession = initMatchState(theme, words);
+      screen = "game";
+      render();
+    }
+
+    function goHome() {
+      screen = "home";
+      gameSession = null;
+      render();
+    }
+
+    function formatDuration(ms) {
+      const sec = Math.max(1, Math.round(ms / 1000));
+      if (sec < 60) return `${sec} 秒`;
+      return `${Math.floor(sec / 60)} 分 ${sec % 60} 秒`;
+    }
+
+    function renderHome() {
+      const level = LEVELS[selectedLevel];
+      const preview = previewPack(selectedThemeId, selectedLevel);
+      const theme = THEMES[selectedThemeId];
+      const canStart = preview.words.length >= 4;
+
+      return `
+        <div class="page-header">
+          <h2>选难度 · 选主题</h2>
+          <p class="subtitle">按年龄或中文水平选难度，再挑一个感兴趣的主题开始组词</p>
+        </div>
+
+        <div class="card">
+          <h3>难度</h3>
+          <div class="filter-row">
+            ${Object.values(LEVELS).map(l => `
+              <button type="button" class="filter-chip${selectedLevel === l.id ? " active" : ""}" data-level="${l.id}">
+                ${l.label}<span class="age">· ${l.age}</span>
+              </button>
+            `).join("")}
+          </div>
+          <p style="font-size:0.85rem;color:var(--muted)">
+            ${selectedLevel === "beginner" ? "启蒙：只出 2 字词，字不重复，约 8 个词一局" : ""}
+            ${selectedLevel === "basic" ? "基础：2–3 字词，约 15 个词一局" : ""}
+            ${selectedLevel === "advanced" ? "进阶：全部词，含 3 字词和重复字" : ""}
+            ${selectedLevel === "all" ? "全部：主题里的所有词" : ""}
+          </p>
+        </div>
+
+        <div class="card">
+          <h3>主题</h3>
+          <div class="theme-grid">
+            ${Object.values(THEMES).map(t => {
+              const p = previewPack(t.id, selectedLevel);
+              const ok = p.words.length >= 4;
+              return `
+                <button type="button" class="theme-card${selectedThemeId === t.id ? " selected" : ""}${ok ? "" : " disabled"}" data-theme="${t.id}" style="border-left:4px solid ${t.color}">
+                  <div class="theme-icon">${t.icon}</div>
+                  <div class="theme-title">${t.title}</div>
+                  <div class="theme-meta">${t.subtitle}</div>
+                  <div class="theme-count">${ok ? `${p.words.length} 词 · ${p.tiles} 张牌` : "此难度词太少"}</div>
+                </button>`;
+            }).join("")}
+          </div>
+
+          <div class="start-bar">
+            <div class="start-summary">
+              ${canStart
+                ? `已选：<strong>${level.label}</strong> · <strong>${theme.icon} ${theme.title}</strong> — ${preview.words.length} 词，${preview.tiles} 张字牌`
+                : "当前组合词太少，请换难度或主题"}
+            </div>
+            <button type="button" class="btn btn-primary" id="btnStart" ${canStart ? "" : "disabled"}>开始游戏 →</button>
+          </div>
+        </div>
+
+        <p class="footer-note">本地可玩 · 之后可部署到 GitHub Pages 在线分享</p>
+      `;
+    }
+
+    function renderGame() {
+      const m = gameSession;
+      const theme = THEMES[m.themeId];
+      const level = LEVELS[m.levelId];
+      const selectedChars = m.selectedTileIds.map(id => m.tiles.find(t => t.id === id)?.char).filter(Boolean);
+      const selectedHtml = selectedChars.length
+        ? selectedChars.join(" · ")
+        : "（还没有选字——按顺序点字牌）";
+
+      return `
+        <div class="page-header">
+          <span class="badge" style="background:${theme.color}">${level.label} · ${theme.title}</span>
+          <h2>🧩 ${m.title}</h2>
+          <p class="subtitle">${m.hint}</p>
+        </div>
+
+        <div class="card">
+          <div class="coin-tip-bar">
+            <span style="font-size:0.85rem;color:var(--muted)">花硬币买提示</span>
+            <button type="button" class="btn-coin-tip" id="btnMatchTipWord"${getCoins() < COIN_COST_MATCH_WORD ? " disabled" : ""}>
+              💡 提示词名 (${COIN_COST_MATCH_WORD}🪙)
+            </button>
+            <button type="button" class="btn-coin-tip" id="btnMatchTipHighlight"${getCoins() < COIN_COST_MATCH_HIGHLIGHT ? " disabled" : ""}>
+              ✨ 亮出首字 (${COIN_COST_MATCH_HIGHLIGHT}🪙)
+            </button>
+          </div>
+          <div class="match-game-layout">
+            <div class="match-board">
+              <div class="match-selected-bar ${selectedChars.length ? "" : "empty"}">${selectedHtml}</div>
+              <div class="match-tiles-grid" id="matchTilesGrid">
+                ${m.tiles.map(t => {
+                  const sel = m.selectedTileIds.includes(t.id);
+                  return `<button type="button" class="match-tile${t.used ? " used" : ""}${sel ? " selected" : ""}${m.highlightedTileIds?.includes(t.id) ? " tip-highlight" : ""}" data-match-tile="${t.id}" ${t.used ? "disabled" : ""}>${t.char}</button>`;
+                }).join("")}
+              </div>
+              <p class="quiz-feedback" id="matchFeedback">${m.message}</p>
+              <button type="button" class="btn" id="btnMatchClear" style="margin-top:0.5rem">清空选择</button>
+            </div>
+            <div class="match-collected">
+              <h4>✨ 已组词</h4>
+              <ul id="matchCollectedList">
+                ${m.matchedList.length
+                  ? m.matchedList.map(w => `<li><strong>${w.text}</strong><span class="match-tag">${w.tag || ""}</span></li>`).join("")
+                  : `<li style="font-family:var(--font);font-size:0.85rem;color:var(--muted)">组对的词会出现在这里</li>`}
+              </ul>
+              <p class="match-progress">${m.matchedWordIds.length} / ${m.words.length} 组词 · 剩余 ${remainingMatchTiles(m)} 张字牌</p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderComplete() {
+      const m = gameSession;
+      const theme = THEMES[m.themeId];
+      const level = LEVELS[m.levelId];
+      const duration = formatDuration(Date.now() - m.startedAt);
+
+      return `
+        <div class="page-header">
+          <span class="badge" style="background:${theme.color}">${level.label} · ${theme.title}</span>
+          <h2>🎉 通关！</h2>
+          <p class="subtitle">全部字牌消完啦</p>
+        </div>
+        <div class="card">
+          <div class="review-score-card">
+            <p style="font-size:0.95rem;color:var(--muted)">组词完成</p>
+            <p class="review-score-big">${m.words.length} / ${m.words.length}</p>
+            <p style="color:var(--muted);margin-top:0.75rem">用时 ${duration}</p>
+          </div>
+          <div style="display:flex;gap:0.5rem;justify-content:center;margin-top:1.25rem;flex-wrap:wrap">
+            <button type="button" class="btn btn-primary" id="btnPlayAgain">再玩一次</button>
+            <button type="button" class="btn" id="btnBackHome">换主题 / 难度</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      const app = document.getElementById("app");
+      const btnHome = document.getElementById("btnHome");
+
+      if (screen === "home") {
+        btnHome.style.display = "none";
+        app.innerHTML = renderHome();
+      } else if (screen === "game" && gameSession && !gameSession.finished) {
+        btnHome.style.display = "inline-block";
+        app.innerHTML = renderGame();
+      } else if (gameSession?.finished) {
+        btnHome.style.display = "none";
+        screen = "complete";
+        app.innerHTML = renderComplete();
+      }
+
+      updateCoinBadge();
+      bindEvents();
+    }
+
+    function bindEvents() {
+      document.querySelectorAll("[data-level]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          selectedLevel = btn.dataset.level;
+          render();
+        });
+      });
+
+      document.querySelectorAll("[data-theme]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (btn.classList.contains("disabled")) return;
+          selectedThemeId = btn.dataset.theme;
+          render();
+        });
+      });
+
+      document.getElementById("btnStart")?.addEventListener("click", startGame);
+      document.getElementById("btnHome")?.addEventListener("click", goHome);
+      document.getElementById("btnPlayAgain")?.addEventListener("click", startGame);
+      document.getElementById("btnBackHome")?.addEventListener("click", goHome);
+
+      document.getElementById("btnMatchTipWord")?.addEventListener("click", () => {
+        if (buyMatchWordTip(gameSession)) render();
+      });
+      document.getElementById("btnMatchTipHighlight")?.addEventListener("click", () => {
+        if (buyMatchHighlightTip(gameSession)) render();
+      });
+
+      document.querySelectorAll("[data-match-tile]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          handleMatchTileClick(gameSession, parseInt(btn.dataset.matchTile, 10));
+          if (gameSession.finished) {
+            screen = "complete";
+          }
+          render();
+        });
+      });
+
+      document.getElementById("btnMatchClear")?.addEventListener("click", () => {
+        gameSession.selectedTileIds = [];
+        gameSession.message = `点字牌开始组词吧！共 ${gameSession.words.length} 个词 · ${gameSession.totalTiles} 张字牌`;
+        render();
+      });
+    }
+
+    render();
+  </script>
+</body>
+</html>
